@@ -41,8 +41,12 @@ export PATH="$B:$HOME/.deno/bin:$PATH"
 echo "Versionen: yt-dlp $(yt-dlp --version), $(jq --version), $(gh --version | head -1), $(deno --version | head -1)"
 
 if ! gh auth status >/dev/null 2>&1; then
-  echo; echo "== Jetzt mit GitHub verbinden: GitHub.com -> HTTPS -> Y -> Login with a web browser =="
-  gh auth login --hostname github.com --git-protocol https --web
+  echo; echo "== Jetzt mit GitHub verbinden =="
+  echo "Füge den Token 'motovayn-mac' ein (nur Zugriff auf motovayn-pipeline) und drücke Enter:"
+  read -rs TOKEN < /dev/tty; echo
+  printf '%s' "$TOKEN" | gh auth login --hostname github.com --git-protocol https --with-token
+  unset TOKEN
+  gh api repos/$REPO --jq '"Verbunden mit " + .full_name' || { echo "Token hat keinen Zugriff auf $REPO"; exit 1; }
 fi
 
 echo "-> MotoVayn-Skripte"
