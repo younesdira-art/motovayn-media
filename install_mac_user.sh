@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # MotoVayn – Einrichtung für einen macOS-STANDARDBENUTZER (keine Administratorrechte, kein sudo, kein Homebrew).
-# Alles landet in ~/motovayn und ~/.deno des aktuellen Benutzers. Nur kostenlose Open-Source-Programme
+# Alles landet in ~/motovayn des aktuellen Benutzers. Nur kostenlose Open-Source-Programme
 # direkt von den offiziellen GitHub-/Deno-Seiten:
-#   yt-dlp (github.com/yt-dlp/yt-dlp), gh (github.com/cli/cli), jq (github.com/jqlang/jq), deno (deno.land)
-# Entfernen: launchctl unload ~/Library/LaunchAgents/com.motovayn.fetch.plist; rm -rf ~/motovayn ~/.deno ~/Library/LaunchAgents/com.motovayn.fetch.plist
+#   yt-dlp (github.com/yt-dlp/yt-dlp), gh (github.com/cli/cli), jq (github.com/jqlang/jq), deno (github.com/denoland/deno)
+# Entfernen: launchctl unload ~/Library/LaunchAgents/com.motovayn.fetch.plist; rm -rf ~/motovayn ~/Library/LaunchAgents/com.motovayn.fetch.plist
 set -euo pipefail
 REPO="younesdira-art/motovayn-pipeline"
 B="$HOME/motovayn/bin"; mkdir -p "$B"
@@ -30,7 +30,10 @@ unzip -q "$TMP/gh.zip" -d "$TMP"
 cp "$TMP"/gh_*/bin/gh "$B/gh"; chmod +x "$B/gh"; rm -rf "$TMP"
 
 echo "-> deno (JavaScript-Laufzeit, die yt-dlp für YouTube braucht)"
-curl -fsSL https://deno.land/install.sh | sh -s -- -y --no-modify-path > /dev/null
+DARCH=$([ "$ARCH" = arm64 ] && echo aarch64 || echo x86_64)
+TMP=$(mktemp -d)
+curl -fsSL -o "$TMP/deno.zip" "https://github.com/denoland/deno/releases/latest/download/deno-${DARCH}-apple-darwin.zip"
+unzip -q -o "$TMP/deno.zip" -d "$B"; chmod +x "$B/deno"; rm -rf "$TMP"
 
 LINE='export PATH="$HOME/motovayn/bin:$HOME/.deno/bin:$PATH"'
 grep -qF "$LINE" "$HOME/.zprofile" 2>/dev/null || echo "$LINE" >> "$HOME/.zprofile"
